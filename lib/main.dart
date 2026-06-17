@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'services/app_settings_service.dart';
+import 'services/auth_service.dart';
 import 'services/entitlement_service.dart';
 import 'services/game_service.dart';
 import 'services/library_service.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
     GameService.instance.load(),
     EntitlementService.instance.load(),
     AppSettingsService.instance.load(),
+    AuthService.instance.load(),
   ]);
   runApp(const BhuGyanApp());
 }

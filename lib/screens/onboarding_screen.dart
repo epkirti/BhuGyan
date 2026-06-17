@@ -32,7 +32,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       name: _nameController.text.trim(),
     );
     await ProfileService.instance.save(profile);
-    // Root AnimatedBuilder swaps to the shell automatically once saved.
+    // The root AnimatedBuilder swaps home to the shell once a profile is saved.
+    // When reached as a pushed route (from the welcome screen), unwind the
+    // stack so the shell — not this screen — is what's shown.
+    if (mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    }
   }
 
   @override

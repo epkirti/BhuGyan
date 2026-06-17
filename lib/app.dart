@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/onboarding_screen.dart';
+import 'screens/auth/welcome_screen.dart';
 import 'screens/shell_screen.dart';
 import 'services/app_settings_service.dart';
 import 'services/profile_service.dart';
@@ -35,7 +35,7 @@ class BhuGyanApp extends StatelessWidget {
           },
           home: ProfileService.instance.hasProfile
               ? const ShellScreen()
-              : const OnboardingScreen(),
+              : const WelcomeScreen(),
         );
       },
     );

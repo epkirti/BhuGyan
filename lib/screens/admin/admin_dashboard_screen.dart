@@ -384,9 +384,18 @@ class _TopBar extends StatelessWidget {
           bottom: BorderSide(color: scheme.outlineVariant),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
+          // Back affordance: the wide layout has no AppBar, so without this the
+          // dashboard would be a dead end on desktop/web.
+          if (Navigator.of(context).canPop())
+            IconButton(
+              icon: const Icon(Icons.arrow_back),
+              tooltip: 'Back',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          const SizedBox(width: 4),
           Expanded(
             child: Text(
               institution,

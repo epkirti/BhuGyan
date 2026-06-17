@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/entitlements.dart';
 import '../models/user_profile.dart';
+import '../services/auth_service.dart';
 import '../services/entitlement_service.dart';
 import '../services/game_service.dart';
 import '../services/library_service.dart';
@@ -10,6 +11,8 @@ import '../services/quiz_service.dart';
 import '../widgets/level_badge.dart';
 import 'accessibility_settings_screen.dart';
 import 'admin/admin_dashboard_screen.dart';
+import 'auth/login_screen.dart';
+import 'auth/register_screen.dart';
 import 'export_preview_screen.dart';
 import 'parent_progress_screen.dart';
 import 'teacher/teacher_tools_screen.dart';
@@ -31,6 +34,7 @@ class ProfileScreen extends StatelessWidget {
           QuizService.instance,
           GameService.instance,
           EntitlementService.instance,
+          AuthService.instance,
         ]),
         builder: (context, _) {
           final profile = ProfileService.instance.profile;
@@ -186,6 +190,9 @@ class ProfileScreen extends StatelessWidget {
                     builder: (_) => const AccessibilitySettingsScreen())),
               ),
               const SizedBox(height: 16),
+              _sectionLabel(context, 'Account'),
+              _accountTile(context),
+              const SizedBox(height: 16),
               _sectionLabel(context, 'Profile'),
               ListTile(
                 shape: RoundedRectangleBorder(
@@ -278,6 +285,93 @@ class ProfileScreen extends StatelessWidget {
             : UpgradeScreen.open(context, feature),
       ),
     );
+  }
+
+  /// Account row: signed-in users see their email + sign-out; guests see an
+  /// invitation to create an account or log in. Login is optional.
+  Widget _accountTile(BuildContext context) {
+    final auth = AuthService.instance;
+    if (auth.isSignedIn) {
+      final user = auth.user!;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: ListTile(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          tileColor: Theme.of(context).cardColor,
+          leading: const Icon(Icons.account_circle_outlined),
+          title: Text(user.email),
+          subtitle: const Text('Signed in'),
+          trailing: TextButton.icon(
+            icon: const Icon(Icons.logout, size: 18),
+            label: const Text('Sign out'),
+            onPressed: () => _confirmSignOut(context),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        tileColor: Theme.of(context).cardColor,
+        leading: const Icon(Icons.login),
+        title: const Text('Create an account or log in'),
+        subtitle: const Text('Optional — syncs your plan to your account'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          builder: (sheet) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.person_add_alt),
+                  title: const Text('Create an account'),
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const RegisterScreen()));
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.login),
+                  title: const Text('Log in'),
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const LoginScreen()));
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text(
+            'You\'ll return to the welcome screen. Your bookmarks and notes '
+            'are kept on this device.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Sign out')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await AuthService.instance.signOut();
+    }
   }
 
   static IconData _iconFor(Persona p) => switch (p) {
