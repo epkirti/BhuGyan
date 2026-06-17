@@ -115,7 +115,7 @@ class _AllGradesGrid extends StatelessWidget {
           maxCrossAxisExtent: 230,
           mainAxisSpacing: 14,
           crossAxisSpacing: 14,
-          childAspectRatio: 1.05,
+          childAspectRatio: 0.98,
         ),
         delegate: SliverChildBuilderDelegate(
           (context, i) => _ClassCard(level: CurriculumRepository.levels[i]),
@@ -256,6 +256,8 @@ class _ClassCard extends StatelessWidget {
                       color: available ? scheme.primary : Colors.black38)),
               const SizedBox(height: 4),
               Text(level.subjectTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 12.5,
                       color: available ? Colors.black54 : Colors.black38)),
